@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "If a weight vanishes or the transmissivities coincide, the prior has one known value and the optimal constant estimate has risk zero. Both channel endpoints are allowed.",
+      "clause": "prior",
+      "conclusion": "The first and second channel outputs occur with the coefficients q τ₀^k and (1−q) τ₁^k in the kth output moment.",
+      "definitions": "Equation (15) is the weighted sum of point masses. Applying it to Eq. (13) gives the two terms of twoPointMoment, with order k used at 0, 1 and 2.",
+      "dependencies": "The moment uses real powers with natural exponent and real-to-complex scalar multiplication of the two output matrices.",
+      "hypotheses": "Section I puts transmissivity in [0,1], and Eq. (15) says 0 ≤ q ≤ 1. The optical loss model has a vacuum environment.",
+      "nonvacuity": "The prior with q = 1/2, τ₀ = 4/9 and τ₁ = 1 meets every bound and has two distinct support points.",
+      "quantifiers": "The target universally varies q, τ₀ and τ₁ as real numbers inside the closed unit interval, before energy and competitor are chosen.",
+      "scope_and_credit": "Eq. (15), p. 3, introduces the two-point prior in the paper. The beta density in Eq. (16) gives a distinct problem.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At N = 0 the only normalized input up to phase is the vacuum and has energy zero. For positive n̄ the energy condition therefore rules out this cutoff.",
+      "clause": "finite-pure-probe",
+      "conclusion": "The competitor represents a normalized rank-one input of exactly the same mean photon number as the in-between state.",
+      "definitions": "The ℓ² norm on WithLp.toLp 2 gives the square root of the sum of squared coefficient magnitudes. twoPointMeanPhoton weights each squared magnitude by its level.",
+      "dependencies": "The model uses a complex vector on Fin (N+1), Mathlib's ℓ² norm, and Complex.normSq for the nonnegative photon probabilities.",
+      "hypotheses": "Section II assumes a pure input at fixed mean photon number. Eqs. (30)–(32) encode its finite numerical parametrization, normalization and energy constraint.",
+      "nonvacuity": "For any positive n̄, the ceiling-state construction has norm one and mean n̄. At n̄ = 1/2 the vector (√3/2, 0, 1/2) is another admissible input.",
+      "quantifiers": "For each positive real n̄, the comparison ranges over all natural cutoffs N and each complex vector on levels 0 through N.",
+      "scope_and_credit": "Eqs. (30)–(32), p. 4, motivate the finite support restriction stated explicitly in the frozen manuscript. The paper's optimization setup in §II starts from general pure states.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At τ=1, only the zero-loss branch survives. At τ=0 the output is the vacuum for every normalized input, with zero exponents evaluated as usual.",
+      "clause": "pure-loss-output",
+      "conclusion": "Summing Kℓ times the rank-one density times Kℓ† produces exactly the restriction of the single-mode output to levels 0 through N.",
+      "definitions": "Applying τ^(n̂/2) after a^ℓ in Eq. (11) gives the amplitude factor τ^((j−ℓ)/2). Combining the lowering coefficient with 1/√(ℓ!) gives the square root of the binomial coefficient.",
+      "dependencies": "The code uses Nat.choose, real square roots, the complex outer product vecMulVec, finite matrix multiplication and conjugate transpose.",
+      "hypotheses": "The factored square roots agree with the source expression because τ and 1−τ are nonnegative. The condition r+ℓ=j confines each branch to the correct output level.",
+      "nonvacuity": "For the one-photon basis input, the two branches give output weights τ on level one and 1−τ on the vacuum, summing to one.",
+      "quantifiers": "For each transmissivity and finite input cutoff, the matrix sum ranges over all possible photon losses from 0 through N.",
+      "scope_and_credit": "The pure-loss dynamics are Eq. (11), p. 2. Eq. (25), p. 4, gives the same binomial weights for a Fock input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The one-outcome identity measurement exists in every cutoff. A zero-outcome family cannot sum to the identity because Fin (N+1) is nonempty.",
+      "clause": "risk-and-measurements",
+      "conclusion": "Each side of the target comparison separately minimizes risk. Spectral attainment on finite output support identifies this infimum with the paper's projective MMSE for these inputs.",
+      "definitions": "Expanding the two weighted squared errors gives x²Γ₀−2xΓ₁+Γ₂ inside each trace. The real part encodes the real risk from those Hermitian matrices.",
+      "dependencies": "The paper gives Eq. (7) and Eqs. (12)–(14). The finite-support argument compresses the spectral effects of a projective measurement and uses a Hermitian Sylvester solution to attain the finite POVM optimum.",
+      "hypotheses": "Each effect is positive semidefinite. The effects sum to the identity on the finite output span, and no restriction to diagonal effects is imposed.",
+      "nonvacuity": "Taking the identity effect and the prior mean as its estimate yields a finite feasible risk. Every feasible risk is nonnegative by the two squared-error terms.",
+      "quantifiers": "The infimum ranges over all natural outcome counts, every finite family of effects summing to identity and every real tuple of estimates for that family.",
+      "scope_and_credit": "The frozen README states the finite POVM formulation. Personick supplies the projective MMSE formula quoted in the paper. The correspondence with full-space projective measurements is a mathematical argument in this audit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At a positive integer n̄, c=1 and a=0, so this formula gives the corresponding Fock state with a global phase. The vacuum is the separate zero-energy case.",
+      "clause": "in-between-and-phase",
+      "conclusion": "The state has norm one and mean (s−1)(1−c²)+s c² = n̄. The same output conjugation for both transmissivities makes its optimized risk independent of φ.",
+      "definitions": "The coefficients match Eqs. (27)–(29). The multiplier exp(i φ j) implements Eq. (33) on level j and agrees with Eq. (34) after removing the common phase.",
+      "dependencies": "The definition uses natural ceiling, real square roots and the complex exponential. The phase covariance argument appears after Eq. (34) and in note [17].",
+      "hypotheses": "Positive n̄ implies s = ceil(n̄) ≥ 1, so the two levels s−1 and s are distinct and both occur in the chosen index type.",
+      "nonvacuity": "For n̄=1/2 the two coefficients have magnitude 1/√2 and the relative phase is arbitrary. For φ=0 the coefficients are both real and positive.",
+      "quantifiers": "For every n̄>0 and real φ, the candidate lives on levels 0 through the natural ceiling of n̄ and can have only two adjacent nonzero entries.",
+      "scope_and_credit": "Zhou, Bash, Guha and Gagatsos specify the candidate in §V, pp. 4–5. Their Eq. (34) discussion establishes phase invariance of the candidate's MMSE.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Phase invariance permits the phase quantifier inside the competitor quantifier. Positive integer energies are the Fock cases discussed in §IV, and at zero energy the normalized pure state is vacuum up to phase.",
+      "clause": "optimality-and-direction",
+      "conclusion": "The in-between state's risk is on the left of ≤, exactly the proposed minimizing direction. A finite competitor with strictly smaller MMSE than every phase disproves it.",
+      "definitions": "The compared MMSEs use their respective finite output spaces, with identical prior weights and the same photon-number constraint for the two probes.",
+      "dependencies": "The quantifier placement uses pure-loss phase covariance and identical risk weighting after conjugating each effect. The comparison depends on all the finite dimensional definitions audited above.",
+      "hypotheses": "The assumptions encode one pure state and a fixed positive mean for each comparison. There is no fixed numerical simulation cutoff and no strictness or uniqueness hypothesis.",
+      "nonvacuity": "The noninteger witness at n̄=1/2 lies inside the domain. The in-between probe's MMSE minus the competitor's MMSE equals 107725/61953984, which is positive.",
+      "quantifiers": "One first chooses any admissible prior, energy and normalized finite competitor. The proposition then requires some phase with the displayed risk comparison.",
+      "scope_and_credit": "The authors give numerical evidence for noninteger energy in §V and report an analytic integer-energy result in §IV. The strict counterexample originates with TrureTuring issue #11653 and its associated declaration.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ca78769b6c3dce66fbce249f84e16bb597a8c40319a29cabef7d399979b59eb0",
+  "repository": "lean4human/L4H-20261209-103123-F1BE-TwoPointPriorInBetweenProbe",
+  "reviewer_operation": "site-review-RVXXA6Uv23NOP-alsKZJQ2fd81Ms0PpLAozXSMPTkao",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The archived arXiv:2304.05539v1 byline, date and §§I–II and V–VII were checked directly. Equations (11), (13) and (15) determine the channel and prior, Eqs. (27)–(34) fix the pure-state constraints, adjacent-Fock coefficients and phase, and Eqs. (2), (7), (12)–(14) identify the optimized risk. The frozen manuscript explicitly restricts the probes to finite Fock support. On that span, the finite-POVM infimum is attained by a spectral measurement of a Hermitian solution of the Sylvester equation and agrees with the paper's projective formulation. The review notes give the mathematical bridge. Section IV presents the integer-energy claim as an analytic result, while §V supports the noninteger extension by numerics. The paper authors are credited for the question and TrureTuring for the later finite-POVM counterexample.",
+  "source_digest": "42e7e3fc362e733b00f6af3438462591aa368de2da4de1973e1a7fb1efe0e634",
+  "target_id": "proposition"
+}
