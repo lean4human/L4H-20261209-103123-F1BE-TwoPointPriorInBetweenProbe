@@ -9,5 +9,36 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-103123-F1BE-TwoPointPriorInBetweenProbe",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Consider Bayesian estimation of the transmissivity of a single-mode pure-loss channel with two-point prior \\(q\\delta_{\\tau_0}+(1-q)\\delta_{\\tau_1}\\). For each fixed positive mean photon number \\(\\bar n\\), the conjectured optimal probe is the “in-between state” of Eq. (27), up to the phase rotation of Eq. (33). With \\(s=\\lceil\\bar n\\rceil\\), write this family as\n\\[\n  |\\Phi_{\\bar n,\\phi}\\rangle\n   = e^{i\\phi\\hat n}\\bigl(a|s-1\\rangle+c|s\\rangle\\bigr),\n  \\qquad c=\\sqrt{1-s+\\bar n},\\quad a=\\sqrt{1-c^2}.\n\\]\nHere \\(\\hat n|j\\rangle=j|j\\rangle\\). When \\(\\bar n\\) is an integer the family reduces to the corresponding Fock state up to a global phase.\n\nFor every \\(q,\\tau_0,\\tau_1\\in[0,1]\\) and every \\(\\bar n>0\\), does every normalized pure probe \\(\\psi\\) of finite Fock support and mean photon number \\(\\bar n\\) admit a phase \\(\\phi\\in\\mathbb R\\) such that\n\\[\n  \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\Phi_{\\bar n,\\phi})\n  \\le \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\psi)?\n\\]\nEach MMSE is the infimum over all finite positive operator-valued measurements and real estimates on the corresponding finite output Fock span.",
+          "title": "In-between-state optimality for Bayesian transmissivity sensing with a two-point prior",
+          "value": "The conjecture asks whether two adjacent photon numbers suffice for optimal probe design under a fixed mean energy and a two-point prior when the measurement and estimates are jointly optimized."
+        },
+        "zh": {
+          "statement": "考虑单模纯损耗信道透射率的贝叶斯估计，两点先验为 \\(q\\delta_{\\tau_0}+(1-q)\\delta_{\\tau_1}\\)。固定正的平均光子数 \\(\\bar n\\)，论文猜想最优探针是式 (27) 的相邻福克态叠加（原文称 “in-between state”），允许式 (33) 的相位旋转。令 \\(s=\\lceil\\bar n\\rceil\\)，该态族为\n\\[\n  |\\Phi_{\\bar n,\\phi}\\rangle\n   = e^{i\\phi\\hat n}\\bigl(a|s-1\\rangle+c|s\\rangle\\bigr),\n  \\qquad c=\\sqrt{1-s+\\bar n},\\quad a=\\sqrt{1-c^2}.\n\\]\n这里 \\(\\hat n|j\\rangle=j|j\\rangle\\)。当 \\(\\bar n\\) 为整数时，除整体相位外，该态族退化为相应的福克态。\n\n对任意 \\(q,\\tau_0,\\tau_1\\in[0,1]\\) 及任意 \\(\\bar n>0\\)，每个具有有限福克支撑且平均光子数为 \\(\\bar n\\) 的归一化纯态探针 \\(\\psi\\)，是否都存在相位 \\(\\phi\\in\\mathbb R\\) 使得\n\\[\n  \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\Phi_{\\bar n,\\phi})\n  \\le \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\psi)?\n\\]\n两边的最小均方误差各自在相应的有限输出福克子空间上，对所有有限结果的正算子值测度及实数估计取下确界。",
+          "title": "两点先验下贝叶斯透射率估计的相邻福克态叠加最优性",
+          "value": "该猜想问的是，在固定平均光子数和两点先验下，联合优化测量与估计值时，两个相邻光子数是否足以构造最优探针。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Boyu Zhou",
+          "Boulat A. Bash",
+          "Saikat Guha",
+          "Christos N. Gagatsos"
+        ],
+        "locator": "arXiv:2304.05539v1. §V, printed p. 4, Eqs. (27)–(33), especially “For real n̄, our numerical results support the conjecture”. §V, printed p. 5, Eq. (34) and the following paragraph give phase invariance.",
+        "path": "README.md",
+        "prior_credit": "Zhou, Bash, Guha and Gagatsos posed the conjecture and reported numerical support in §V of arXiv:2304.05539v1. TrureTuring issue #11653 and its associated Lean declaration give an exact counterexample for the finite-outcome formulation.",
+        "revision": "8720016416c0d1bf15259d587de0885dab4ef770",
+        "sha256": "42e7e3fc362e733b00f6af3438462591aa368de2da4de1973e1a7fb1efe0e634"
+      },
+      "state": "preparing",
+      "target_digest": "caf097dcb1549512fdd63df0996fb3899cb199c6ea36be2dceda5a17f6210a72"
+    }
+  }
 }
