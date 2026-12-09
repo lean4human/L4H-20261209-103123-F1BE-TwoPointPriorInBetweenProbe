@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The prior includes endpoints and coincident transmissivities.",
+      "id": "prior",
+      "lean_fragment": "/-- The prior-weighted output moment of order `k`. -/\nnoncomputable def twoPointMoment {N : ℕ} (q τ₀ τ₁ : ℝ) (ψ : FockIndex N → ℂ)\n    (k : ℕ) : FockMatrix N :=\n  ((q * τ₀ ^ k : ℝ) : ℂ) • twoPointOutput τ₀ ψ +\n    (((1 - q) * τ₁ ^ k : ℝ) : ℂ) • twoPointOutput τ₁ ψ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The cutoff \\(N\\) is any nonnegative integer. The probe \\(\\psi=\\sum_{j=0}^N d_j|j\\rangle\\) has complex coefficients with \\(\\sum_{j=0}^N |d_j|^2=1\\) and \\(\\sum_{j=0}^N j|d_j|^2=\\bar n\\).",
+      "id": "finite-pure-probe",
+      "lean_fragment": "private abbrev FockIndex (N : ℕ) := Fin (N + 1)\nprivate abbrev FockMatrix (N : ℕ) := Matrix (FockIndex N) (FockIndex N) ℂ\n\n/-- The mean photon number on the Fock levels from zero through `N`. -/\nnoncomputable def twoPointMeanPhoton {N : ℕ} (ψ : FockIndex N → ℂ) : ℝ :=\n  ∑ n, (n.val : ℝ) * Complex.normSq (ψ n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For transmissivity \\(\\tau\\), the pure-loss Kraus operator \\(K_\\ell(\\tau)\\) maps \\(|j\\rangle\\) to \\(\\sqrt{\\binom{j}{\\ell}\\tau^{j-\\ell}(1-\\tau)^\\ell}|j-\\ell\\rangle\\) for \\(j\\ge\\ell\\), and to zero otherwise. Define\n\\[\n  \\rho_\\psi(\\tau)=\\sum_{\\ell=0}^N K_\\ell(\\tau)|\\psi\\rangle\\langle\\psi|K_\\ell(\\tau)^\\dagger,\n  \\qquad\n  \\Gamma_k=q\\tau_0^k\\rho_\\psi(\\tau_0)+(1-q)\\tau_1^k\\rho_\\psi(\\tau_1).\n\\]",
+      "id": "pure-loss-output",
+      "lean_fragment": "/-- The Kraus operator for losing `l` photons, parametrized by loss probability. -/\nnoncomputable def twoPointLossKraus {N : ℕ} (l : FockIndex N) (loss : ℝ) :\n    FockMatrix N :=\n  Matrix.of fun r c =>\n    if r.val + l.val = c.val then\n      if l.val ≤ c.val then\n        Complex.ofReal\n          (Real.sqrt (Nat.choose c.val l.val) *\n            (Real.sqrt (1 - loss)) ^ (c.val - l.val) * (Real.sqrt loss) ^ l.val)\n      else 0\n    else 0\n\n/-- The pure-loss output of a pure probe at transmissivity `τ`. -/\nnoncomputable def twoPointOutput {N : ℕ} (τ : ℝ) (ψ : FockIndex N → ℂ) :\n    FockMatrix N :=\n  ∑ l : FockIndex N, twoPointLossKraus l (1 - τ) * vecMulVec ψ (star ψ) *\n    (twoPointLossKraus l (1 - τ))ᴴ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The risk for \\(m\\) outcomes with effects \\(E_j\\succeq 0\\), \\(\\sum_j E_j=I\\), and estimates \\(x_j\\in\\mathbb R\\) is\n\\[\n  \\sum_{j=1}^m \\operatorname{Re}\\operatorname{tr}\n     \\bigl[E_j(x_j^2\\Gamma_0-2x_j\\Gamma_1+\\Gamma_2)\\bigr].\n\\]\nThe infimum ranges over all finite outcome counts \\(m\\) and all such effects and estimates.",
+      "id": "risk-and-measurements",
+      "lean_fragment": "def twoPointFinitePOVM {N m : ℕ} (E : Fin m → FockMatrix N) : Prop :=\n  (∀ k, (E k).PosSemidef) ∧ ∑ k, E k = 1\n\nnoncomputable def twoPointRisk {N m : ℕ} (q τ₀ τ₁ : ℝ) (ψ : FockIndex N → ℂ)\n    (E : Fin m → FockMatrix N) (x : Fin m → ℝ) : ℝ :=\n  ∑ k, (E k * (((x k ^ 2 : ℝ) : ℂ) • twoPointMoment q τ₀ τ₁ ψ 0 -\n    (((2 * x k : ℝ) : ℂ) • twoPointMoment q τ₀ τ₁ ψ 1) +\n      twoPointMoment q τ₀ τ₁ ψ 2)).trace.re\n\n/-- The infimum over every finite outcome count, POVM and real estimator. -/\nnoncomputable def twoPointMMSE {N : ℕ} (q τ₀ τ₁ : ℝ) (ψ : FockIndex N → ℂ) : ℝ :=\n  sInf {r : ℝ | ∃ (m : ℕ) (E : Fin m → FockMatrix N) (x : Fin m → ℝ),\n    twoPointFinitePOVM E ∧ r = twoPointRisk q τ₀ τ₁ ψ E x}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Consider Bayesian estimation of the transmissivity of a single-mode pure-loss channel with two-point prior \\(q\\delta_{\\tau_0}+(1-q)\\delta_{\\tau_1}\\). For each fixed positive mean photon number \\(\\bar n\\), the conjectured optimal probe is the “in-between state” of Eq. (27), up to the phase rotation of Eq. (33). With \\(s=\\lceil\\bar n\\rceil\\), write this family as\n\\[\n  |\\Phi_{\\bar n,\\phi}\\rangle\n   = e^{i\\phi\\hat n}\\bigl(a|s-1\\rangle+c|s\\rangle\\bigr),\n  \\qquad c=\\sqrt{1-s+\\bar n},\\quad a=\\sqrt{1-c^2}.\n\\]\nHere \\(\\hat n|j\\rangle=j|j\\rangle\\). When \\(\\bar n\\) is an integer the family reduces to the corresponding Fock state up to a global phase.",
+      "id": "in-between-and-phase",
+      "lean_fragment": "/-- The state from Eqs. (27)–(29), with the phase rotation of Eq. (33). -/\nnoncomputable def twoPointInBetween (nbar φ : ℝ) : FockIndex ⌈nbar⌉₊ → ℂ :=\n  let c := Real.sqrt (1 - (⌈nbar⌉₊ : ℝ) + nbar)\n  let a := Real.sqrt (1 - c ^ 2)\n  fun n => Complex.exp (Complex.I * ((φ * n.val : ℝ) : ℂ)) *\n    (if n.val = ⌈nbar⌉₊ - 1 then (a : ℂ)\n      else if n.val = ⌈nbar⌉₊ then (c : ℂ) else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every \\(q,\\tau_0,\\tau_1\\in[0,1]\\) and every \\(\\bar n>0\\), does every normalized pure probe \\(\\psi\\) of finite Fock support and mean photon number \\(\\bar n\\) admit a phase \\(\\phi\\in\\mathbb R\\) such that\n\\[\n  \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\Phi_{\\bar n,\\phi})\n  \\le \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\psi)?\n\\]\nEach MMSE is the infimum over all finite positive operator-valued measurements and real estimates on the corresponding finite output Fock span.",
+      "id": "optimality-and-direction",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (q τ₀ τ₁ nbar : ℝ), q ∈ Set.Icc 0 1 → τ₀ ∈ Set.Icc 0 1 →\n    τ₁ ∈ Set.Icc 0 1 → 0 < nbar →\n    ∀ (N : ℕ) (ψ : FockIndex N → ℂ), ‖WithLp.toLp 2 ψ‖ = 1 →\n      twoPointMeanPhoton ψ = nbar →\n        ∃ φ : ℝ, twoPointMMSE q τ₀ τ₁ (twoPointInBetween nbar φ) ≤ twoPointMMSE q τ₀ τ₁ ψ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8720016416c0d1bf15259d587de0885dab4ef770",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean statement formalizes this comparison for arbitrary finite Fock support with a finite POVM infimum. It states the minimizing direction and preserves the phase family of Eq. (33).",
+      "credit": "Boyu Zhou, Boulat A. Bash, Saikat Guha and Christos N. Gagatsos give the numerical conjecture in §V of arXiv:2304.05539v1 and present the integer-energy result in §IV. TrureTuring issue #11653 and the associated Lean declaration record the later finite-POVM counterexample.",
+      "motivation": "The conjecture asks whether optimizing both the measurement and the estimate always lets the adjacent-Fock candidate attain the smallest risk at fixed mean energy and a two-point prior.",
+      "statement": "Consider Bayesian estimation of the transmissivity of a single-mode pure-loss channel with two-point prior \\(q\\delta_{\\tau_0}+(1-q)\\delta_{\\tau_1}\\). For each fixed positive mean photon number \\(\\bar n\\), the conjectured optimal probe is the “in-between state” of Eq. (27), up to the phase rotation of Eq. (33). With \\(s=\\lceil\\bar n\\rceil\\), write this family as\n\\[\n  |\\Phi_{\\bar n,\\phi}\\rangle\n   = e^{i\\phi\\hat n}\\bigl(a|s-1\\rangle+c|s\\rangle\\bigr),\n  \\qquad c=\\sqrt{1-s+\\bar n},\\quad a=\\sqrt{1-c^2}.\n\\]\nHere \\(\\hat n|j\\rangle=j|j\\rangle\\). When \\(\\bar n\\) is an integer the family reduces to the corresponding Fock state up to a global phase.\n\nFor every \\(q,\\tau_0,\\tau_1\\in[0,1]\\) and every \\(\\bar n>0\\), does every normalized pure probe \\(\\psi\\) of finite Fock support and mean photon number \\(\\bar n\\) admit a phase \\(\\phi\\in\\mathbb R\\) such that\n\\[\n  \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\Phi_{\\bar n,\\phi})\n  \\le \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\psi)?\n\\]\nEach MMSE is the infimum over all finite positive operator-valued measurements and real estimates on the corresponding finite output Fock span.",
+      "title": "In-between-state optimality for Bayesian transmissivity sensing with a two-point prior"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 命题对任意有限福克支撑取测量风险的下确界，并保留式 (33) 的相位族和风险比较的方向。",
+      "credit": "Boyu Zhou、Boulat A. Bash、Saikat Guha 与 Christos N. Gagatsos 在 arXiv:2304.05539v1 第 V 节提出有数值证据支持的猜想，第 IV 节给出整数能量的论证。TrureTuring 的议题 #11653 和对应 Lean 声明记录了后来的有限 POVM 反例。",
+      "motivation": "猜想询问在两点先验和固定平均光子数下，联合优化测量及估计值之后，相邻福克态叠加能否总是达到最小风险。",
+      "statement": "考虑单模纯损耗信道透射率的贝叶斯估计，两点先验为 \\(q\\delta_{\\tau_0}+(1-q)\\delta_{\\tau_1}\\)。固定正的平均光子数 \\(\\bar n\\)，论文猜想最优探针是式 (27) 的相邻福克态叠加（原文称 “in-between state”），允许式 (33) 的相位旋转。令 \\(s=\\lceil\\bar n\\rceil\\)，该态族为\n\\[\n  |\\Phi_{\\bar n,\\phi}\\rangle\n   = e^{i\\phi\\hat n}\\bigl(a|s-1\\rangle+c|s\\rangle\\bigr),\n  \\qquad c=\\sqrt{1-s+\\bar n},\\quad a=\\sqrt{1-c^2}.\n\\]\n这里 \\(\\hat n|j\\rangle=j|j\\rangle\\)。当 \\(\\bar n\\) 为整数时，除整体相位外，该态族退化为相应的福克态。\n\n对任意 \\(q,\\tau_0,\\tau_1\\in[0,1]\\) 及任意 \\(\\bar n>0\\)，每个具有有限福克支撑且平均光子数为 \\(\\bar n\\) 的归一化纯态探针 \\(\\psi\\)，是否都存在相位 \\(\\phi\\in\\mathbb R\\) 使得\n\\[\n  \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\Phi_{\\bar n,\\phi})\n  \\le \\operatorname{MMSE}_{q,\\tau_0,\\tau_1}(\\psi)?\n\\]\n两边的最小均方误差各自在相应的有限输出福克子空间上，对所有有限结果的正算子值测度及实数估计取下确界。",
+      "title": "两点先验下贝叶斯透射率估计的相邻福克态叠加最优性"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-103123-F1BE-TwoPointPriorInBetweenProbe",
+  "review_scope": {
+    "boundary_cases": "Single-point priors give zero risk via a constant estimate. Positive integer energy gives a Fock state. The zero-energy vacuum is trivial and the formal state formula is used only for positive energies.",
+    "correspondence": {
+      "conclusion": "For every admissible competitor, the frozen proposition asserts that some phase of the in-between candidate has optimized risk at most that of the competitor.",
+      "correspondence": "The Fock matrix of Eq. (11) follows by applying the lowering operator and attenuation to each basis vector. On finite output support, square completion and a finite spectral measurement identify the finite-POVM infimum with the paper's MMSE in Eq. (7). Phase invariance permits the existential phase after the competitor quantifier.",
+      "definitions": "Eqs. (11), (13) and (15) determine the loss channel and moment matrices. Eqs. (2) and (7) give the squared risk and projective MMSE. Eqs. (27)–(29) and (33) give the adjacent-Fock family.",
+      "hypotheses": "The prior ranges over two transmissivities and a weight in [0,1]. Every competitor is a complex, normalized pure input of finite Fock support with mean photon number exactly equal to the prescribed positive real energy.",
+      "reviewer": "site-review-RVXXA6Uv23NOP-alsKZJQ2fd81Ms0PpLAozXSMPTkao",
+      "scope": "§V treats the noninteger conjecture and reports numerical support. The same formula covers the integer Fock case, which the authors treat in §IV. §VI studies the separate beta-prior question.",
+      "source_statement": "The archived arXiv:2304.05539v1 PDF gives the conjecture in §V, p. 4, following Eqs. (30)–(32), and reiterates the positive-energy formulation in §VII, p. 6."
+    },
+    "dependencies": "The target uses Mathlib finite matrices, ℓ² norms, natural ceiling, positive semidefiniteness and real infimum. The mathematical correspondence with projective MMSE uses positivity of the moment matrices, square completion and the finite spectral theorem.",
+    "domains": "The target uses real prior parameters, energy, phases and estimates, with natural cutoffs and outcome counts. Pure probes are complex vectors and output effects are finite complex matrices.",
+    "nonvacuity": "The in-between family yields an admissible competitor at every positive energy. The one-outcome identity measurement gives a nonempty risk set on every finite span.",
+    "preparer": "site-publication-8720016416c0d1bf15259d587de0885dab4ef770",
+    "reviewer": "site-review-RVXXA6Uv23NOP-alsKZJQ2fd81Ms0PpLAozXSMPTkao",
+    "source_sha256": "42e7e3fc362e733b00f6af3438462591aa368de2da4de1973e1a7fb1efe0e634",
+    "target_digest": "caf097dcb1549512fdd63df0996fb3899cb199c6ea36be2dceda5a17f6210a72"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Boyu Zhou",
+      "Boulat A. Bash",
+      "Saikat Guha",
+      "Christos N. Gagatsos"
+    ],
+    "locator": "arXiv:2304.05539v1. §V, printed p. 4, Eqs. (27)–(33), especially “For real n̄, our numerical results support the conjecture”. §V, printed p. 5, Eq. (34) and the following paragraph give phase invariance.",
+    "path": "README.md",
+    "prior_credit": "Zhou, Bash, Guha and Gagatsos posed the conjecture and reported numerical support in §V of arXiv:2304.05539v1. TrureTuring issue #11653 and its associated Lean declaration give an exact counterexample for the finite-outcome formulation.",
+    "revision": "8720016416c0d1bf15259d587de0885dab4ef770",
+    "sha256": "42e7e3fc362e733b00f6af3438462591aa368de2da4de1973e1a7fb1efe0e634"
+  },
+  "source_digest": "42e7e3fc362e733b00f6af3438462591aa368de2da4de1973e1a7fb1efe0e634",
+  "sources": {
+    "README.md": {
+      "sha256": "42e7e3fc362e733b00f6af3438462591aa368de2da4de1973e1a7fb1efe0e634"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Order.Archimedean.Real.Basic\nimport Mathlib.Analysis.Complex.Exponential\nimport Mathlib.Analysis.Complex.Order\nimport Mathlib.Analysis.Normed.Lp.PiLp\nimport Mathlib.Data.Nat.Choose.Basic\nimport Mathlib.LinearAlgebra.Matrix.PosDef\nimport Mathlib.LinearAlgebra.Matrix.Trace\nimport Mathlib.Order.ConditionallyCompleteLattice.Indexed\n\nopen Matrix\nopen scoped BigOperators ComplexOrder\n\nprivate abbrev FockIndex (N : ℕ) := Fin (N + 1)\nprivate abbrev FockMatrix (N : ℕ) := Matrix (FockIndex N) (FockIndex N) ℂ\n\n/-- The mean photon number on the Fock levels from zero through `N`. -/\nnoncomputable def twoPointMeanPhoton {N : ℕ} (ψ : FockIndex N → ℂ) : ℝ :=\n  ∑ n, (n.val : ℝ) * Complex.normSq (ψ n)\n\n/-- The Kraus operator for losing `l` photons, parametrized by loss probability. -/\nnoncomputable def twoPointLossKraus {N : ℕ} (l : FockIndex N) (loss : ℝ) :\n    FockMatrix N :=\n  Matrix.of fun r c =>\n    if r.val + l.val = c.val then\n      if l.val ≤ c.val then\n        Complex.ofReal\n          (Real.sqrt (Nat.choose c.val l.val) *\n            (Real.sqrt (1 - loss)) ^ (c.val - l.val) * (Real.sqrt loss) ^ l.val)\n      else 0\n    else 0\n\n/-- The pure-loss output of a pure probe at transmissivity `τ`. -/\nnoncomputable def twoPointOutput {N : ℕ} (τ : ℝ) (ψ : FockIndex N → ℂ) :\n    FockMatrix N :=\n  ∑ l : FockIndex N, twoPointLossKraus l (1 - τ) * vecMulVec ψ (star ψ) *\n    (twoPointLossKraus l (1 - τ))ᴴ\n\n/-- The prior-weighted output moment of order `k`. -/\nnoncomputable def twoPointMoment {N : ℕ} (q τ₀ τ₁ : ℝ) (ψ : FockIndex N → ℂ)\n    (k : ℕ) : FockMatrix N :=\n  ((q * τ₀ ^ k : ℝ) : ℂ) • twoPointOutput τ₀ ψ +\n    (((1 - q) * τ₁ ^ k : ℝ) : ℂ) • twoPointOutput τ₁ ψ\n\ndef twoPointFinitePOVM {N m : ℕ} (E : Fin m → FockMatrix N) : Prop :=\n  (∀ k, (E k).PosSemidef) ∧ ∑ k, E k = 1\n\nnoncomputable def twoPointRisk {N m : ℕ} (q τ₀ τ₁ : ℝ) (ψ : FockIndex N → ℂ)\n    (E : Fin m → FockMatrix N) (x : Fin m → ℝ) : ℝ :=\n  ∑ k, (E k * (((x k ^ 2 : ℝ) : ℂ) • twoPointMoment q τ₀ τ₁ ψ 0 -\n    (((2 * x k : ℝ) : ℂ) • twoPointMoment q τ₀ τ₁ ψ 1) +\n      twoPointMoment q τ₀ τ₁ ψ 2)).trace.re\n\n/-- The infimum over every finite outcome count, POVM and real estimator. -/\nnoncomputable def twoPointMMSE {N : ℕ} (q τ₀ τ₁ : ℝ) (ψ : FockIndex N → ℂ) : ℝ :=\n  sInf {r : ℝ | ∃ (m : ℕ) (E : Fin m → FockMatrix N) (x : Fin m → ℝ),\n    twoPointFinitePOVM E ∧ r = twoPointRisk q τ₀ τ₁ ψ E x}\n\n/-- The state from Eqs. (27)–(29), with the phase rotation of Eq. (33). -/\nnoncomputable def twoPointInBetween (nbar φ : ℝ) : FockIndex ⌈nbar⌉₊ → ℂ :=\n  let c := Real.sqrt (1 - (⌈nbar⌉₊ : ℝ) + nbar)\n  let a := Real.sqrt (1 - c ^ 2)\n  fun n => Complex.exp (Complex.I * ((φ * n.val : ℝ) : ℂ)) *\n    (if n.val = ⌈nbar⌉₊ - 1 then (a : ℂ)\n      else if n.val = ⌈nbar⌉₊ then (c : ℂ) else 0)\n\n/-- Finite-Fock-input conjecture of Zhou, Bash, Guha and Gagatsos, §V, p. 4. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (q τ₀ τ₁ nbar : ℝ), q ∈ Set.Icc 0 1 → τ₀ ∈ Set.Icc 0 1 →\n    τ₁ ∈ Set.Icc 0 1 → 0 < nbar →\n    ∀ (N : ℕ) (ψ : FockIndex N → ℂ), ‖WithLp.toLp 2 ψ‖ = 1 →\n      twoPointMeanPhoton ψ = nbar →\n        ∃ φ : ℝ, twoPointMMSE q τ₀ τ₁ (twoPointInBetween nbar φ) ≤ twoPointMMSE q τ₀ τ₁ ψ\n",
+    "state": "preparing",
+    "target_digest": "caf097dcb1549512fdd63df0996fb3899cb199c6ea36be2dceda5a17f6210a72"
+  },
+  "target_id": "proposition"
+}
